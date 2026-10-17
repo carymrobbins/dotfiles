@@ -4,6 +4,10 @@
 # If you run into issues with modules not loading, be sure to run:
 # . $HOME/dotfiles/windows/pwsh/setup.ps1
 
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    Write-Warning "Running Windows PowerShell $($PSVersionTable.PSVersion); this profile expects PowerShell 7+ (pwsh)."
+}
+
 Invoke-Expression (&starship init powershell)
 
 . "$HOME/dotfiles/windows/pwsh/aliases.ps1"
