@@ -193,20 +193,17 @@ unvn() {
 }
 
 ipy() {
+  local -a exe
+
   if [ -f Pipfile ]; then
-    pipenv run ipython
-  elif [ -z "$VIRTUAL_ENV" ]; then
-    if command -v ipython >/dev/null; then
-      ipython
-    elif command -v ipython3 >/dev/null; then
-      ipython3
-    else
-      >&2 echo 'Neither ipython nor ipython3 does not appear to be installed'
-      return 1
-    fi
+    exe=(pipenv run python)
+  elif [ -n "$VIRTUAL_ENV" ]; then
+    exe=("$VIRTUAL_ENV/bin/python")
   else
-    "$VIRTUAL_ENV/bin/ipython"
+    exe=(python)
   fi
+
+  "${exe[@]}" -m IPython
 }
 
 # Auto-load virtualenv, useful for helper functions.
@@ -316,17 +313,6 @@ ref_exec() {
   fi
   $c $(command -v "$@")
 }
-
-cx() {
-  if command -v vimcat >/dev/null; then
-    ref_exec vimcat "$@";
-  else
-    ref_exec cat "$@";
-  fi
-}
-
-vx() { ref_exec "$EDITOR" "$1"; }
-
 
 # Uncomment the following line to use case-sensitive completion.
 # CASE_SENSITIVE="true"
@@ -514,6 +500,10 @@ done
 #   tmux a 2>/dev/null || tmux
 # fi
 
+# Pi runs inside WSL/tmux. Also send copied responses with OSC 52 so
+# Windows Terminal receives them even when the WSL clipboard helper does not.
+export PI_CLIPBOARD_OSC52=1
+
 ############## Custom completions ###############
 # Enable bash compatibility
 autoload -U +X compinit && compinit
@@ -521,8 +511,6 @@ autoload -U +X bashcompinit && bashcompinit
 
 # _path_commands autocompletes executables on the $PATH
 compdef _path_commands hl
-compdef _path_commands cx
-compdef _path_commands vx
 
 _find_project_dir_completions() {
   find-project-dir "$1" --complete | while read line
