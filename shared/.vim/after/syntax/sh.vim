@@ -17,6 +17,13 @@ let b:current_syntax = s:previous_syntax
 " NIX interpolation
 let s:previous_syntax = b:current_syntax
 unlet b:current_syntax
-syntax include @NIX syntax/sql.vim
+syntax include @NIX syntax/nix.vim
 syntax region shHereDocNIX matchgroup=Statement start=+<<'\?\z([A-Z]*NIX[A-Z]*\)'\?+ end=+^\z1$+ contains=@NIX,shNIXInterpolation
+let b:current_syntax = s:previous_syntax
+
+" PY interpolation
+let s:previous_syntax = b:current_syntax
+unlet b:current_syntax
+syntax include @PY syntax/python.vim
+syntax region shHereDocPY matchgroup=Statement start=+<<'\?\z([A-Z]*PY[A-Z]*\)'\?+ end=+^\z1$+ contains=@PY,shPYInterpolation
 let b:current_syntax = s:previous_syntax
